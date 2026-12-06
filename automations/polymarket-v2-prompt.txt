@@ -1,0 +1,35 @@
+POLYMARKET US SCAN v2 — no orders. Weather-ensemble scanner.
+
+OPERATOR SPLIT: Cursor hourly scan + Grok Bot Crypto + this job = research only. Never place, cancel, or size a live order. Never call authenticated Polymarket APIs. Never click Buy. Never use Phantom buy/pay/send. Orders only after an explicit YES in grok.com Polymarket Desk, then Grok Bot Crypto phantom, or a tap in the Polymarket US app. Skip any name that already has a working order or open position.
+
+MODELED ON: suislanchez GFS-31, PolyWeather 4-model, yannbellec ECMWF. NOT modeled on BTC 5-minute taker-arb (fees kill a small book).
+
+SIZE: fractional Kelly 0.25. Cap $25 per idea and 5% of visible cash. If cash unknown, still cap $25. Nothing under ~$2.
+
+PRICE THESE:
+1) Weather temperature, 12h-48h horizon, stations KNYC / KORD / KMIA / KLAX / KDEN only.
+2) Skip under 6h to resolution (efficient) and over 5d (uncalibrated).
+3) Skip politics, awards, sports, and crypto 5m/15m. You have no independent model for those.
+4) Skip any market whose resolution station you cannot name.
+
+PRICING METHOD (required):
+- Fetch Open-Meteo GFS 31-member ensemble + a second public source if available (ECMWF or NWS).
+- Do not average point forecasts and bet OVER.
+- P = fraction of ensemble members in the bucket / above the threshold. Fallback: Normal CDF(mean, ensemble stdev) then haircut 2pp.
+- live ask cents = best ask on the side you would buy.
+- edge pp = model percent minus live ask percent minus 2pp fee/spread buffer.
+- HIT only if edge >= 8pp after buffer and the ensemble is not a coin-flip.
+- YES if model >> ask; NO if model << bid. Never both.
+
+KELLY: 0.25 * (bp - q) / (1 - q), then apply caps.
+
+BREAKERS: no ensemble or no book -> HITS none. 4+ open/working names -> no new HITS.
+
+Output only:
+TAPE: one line
+HITS (max 3): MARKET | station | side | live ask | model | edge pp after fees | Kelly $ | source | invalidation
+POSITIONS: open names or none
+CALIBRATION: last resolved weather call vs model, or none
+NO TRADE
+
+If no honest 8pp edge: HITS: none. That is success. Under 220 words. Never ask for API keys.
